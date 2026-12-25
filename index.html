@@ -374,6 +374,11 @@ body{background:radial-gradient(1200px 500px at 50% -120px,#d5f1f3,transparent),
 .bub.me{background:var(--blue);color:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nav{background:rgba(30,24,66,.92)}:root:not([data-theme=light]) .daily,:root:not([data-theme=light]) .culture,:root:not([data-theme=light]) .tips{background:var(--card)}:root:not([data-theme=light]) .nav button.on{background:var(--soft)}:root:not([data-theme=light]) .chip.on{color:#130f2b}:root:not([data-theme=light]) .bub.me{color:#130f2b}}
 :root[data-theme=dark] .nav{background:rgba(30,24,66,.92)}:root[data-theme=dark] .daily,:root[data-theme=dark] .culture,:root[data-theme=dark] .tips{background:var(--card)}:root[data-theme=dark] .nav button.on{background:var(--soft)}
+.instbtn{display:block;width:100%;margin-top:12px;padding:13px 16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);backdrop-filter:blur(6px);color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
+.instbtn:active{transform:scale(.98)}
+.insthelp{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;font-size:14px;line-height:1.45}
+.navrow{display:flex;gap:10px;margin-top:10px}.navrow button{flex:1}
+.sec{scroll-margin-top:14px}
 </style>
 <script src="audio1.js" defer></script><script src="audio2.js" defer></script><script src="audio3.js" defer></script><script src="audio4.js" defer></script><script src="audio5.js" defer></script><script src="audio6.js" defer></script>
 <script>
@@ -840,6 +845,14 @@ const LAN=[[6,14,0,26],[18,10,3.5,-18],[30,16,8,20],[44,12,1.5,-24],[58,18,5,16]
 const lanterns=()=>`<div class="lanterns" aria-hidden="true">${LAN.map(([l,sz,w,x])=>`<i class="lan" style="left:${l}%;--s:${sz}px;--w:${w}s;--d:${13+sz/2}s;--x:${x}px"></i>`).join("")}</div>`;
 const GREET=[1,2,6,77,37,99,100,4];let gi=0,introDone=false;
 setInterval(()=>{const el=$("gw");if(!el||document.hidden)return;el.classList.add("out");setTimeout(()=>{gi=(gi+1)%GREET.length;const p=ALLP[GREET[gi]-1];el.innerHTML=`<span class="th">${thai(p)}</span><small>${p[2]}</small>`;el.classList.remove("out")},350)},3200);
+const isApp=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function installBtn(){
+  if(isApp())return "";
+  let h=`<button class="instbtn" data-a="install">📲 Install the app</button>`;
+  if(V.ih)h+=`<div class="insthelp">${isIOS()?"In Safari, tap Share ⬆️ at the bottom, then <b>“Add to Home Screen”</b>.":"Open your browser menu <b>⋮</b> and tap <b>“Install app”</b> or <b>“Add to Home screen”</b>."} The app then opens from your home screen like any other app.</div>`;
+  return h;
+}
 function hero(){
   const intro=!introDone;introDone=true;const gp=ALLP[GREET[gi]-1];
   let h=`<header class="hero photo${intro?" intro":""}" style="--photo:url(${HERO_PHOTO})">${lanterns()}
@@ -851,12 +864,12 @@ function hero(){
   <div class="greet"><button data-a="gsay" aria-label="Play">🔊</button><span id="gw"><span class="th">${thai(gp)}</span><small>${gp[2]}</small></span></div>`;
   if(!S.name){
     h+=`<div style="margin-top:18px"><div class="hi">What’s your name?</div><div class="row" style="margin-top:8px"><input id="nm" maxlength="20" placeholder="Your name" autocomplete="given-name"><button class="gold" data-a="setname">Start</button></div>
-    <div class="small" style="margin-top:8px">Your name and progress stay on this device.</div></div>`;
+    <div class="small" style="margin-top:8px">Your name and progress stay on this device.</div>${installBtn()}</div>`;
   }else{
     const x=S.xp||0,pr=x%100,st=S.streak||0;
     h+=`<div class="row between" style="margin-top:18px"><div class="hi"><span class="th">สวัสดี</span>, ${esc(S.name)}! 👋</div><button class="linkbtn" data-a="rename">Change</button></div>
     <div class="stats"><div class="stat"><b>${x}</b><span>⭐ XP</span></div><div class="stat"><b>${st}</b><span>🔥 day streak</span></div><div class="stat"><b>${lvl(x)}</b><span>🏅 level</span></div></div>
-    <div class="xpbar"><i style="width:${pr}%"></i></div><div class="small">${100-pr} XP to level ${lvl(x)+1} · ${doneUnits()} of ${U.length} units passed</div>`;
+    <div class="xpbar"><i style="width:${pr}%"></i></div><div class="small">${100-pr} XP to level ${lvl(x)+1} · ${doneUnits()} of ${U.length} units passed</div>${installBtn()}`;
   }
   return h+`</header>`;
 }
@@ -869,11 +882,9 @@ function home(){
   h+=`<div class="sec"><h2>Phrase of the day</h2></div><div class="card daily"><button class="playbig" data-a="daily" aria-label="Play phrase of the day">🔊</button><div class="grow"><div class="th" style="font-size:22px;font-weight:600">${thai(dp)}</div>${S.rom?`<div class="rom">${rom(dp)}</div>`:""}<div class="mut">${dp[2]}</div></div></div>`;
   h+=`<div class="sec"><h2>🎬 New reel</h2><button class="linkbtn" style="color:var(--blue2)" data-a="nav" data-v="video">All reels ›</button></div>`+reelCard(REELS[0],true);
   if(nmiss)h+=`<button class="review" data-a="review"><span style="font-size:28px">🔁</span><span class="grow"><b>Review your mistakes</b><br><span class="mut">${nmiss} phrase${nmiss===1?"":"s"} to practise again</span></span><span style="font-size:22px">›</span></button>`;
-  if(installEvt)h+=`<div class="card install"><span style="font-size:28px">📲</span><div class="grow"><b>Install the app</b><div class="mut">Open it from your home screen.</div></div><button data-a="install">Install</button></div>`;
-  else if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone&&!S.iosHint)h+=`<div class="card install"><span style="font-size:28px">📲</span><div class="grow"><b>Add to your home screen</b><div class="mut">In Safari tap Share ⬆️ then “Add to Home Screen”.</div></div><button class="ghost" data-a="iosok">OK</button></div>`;
   LV.forEach((l,li)=>{
     const ids=[0,1,2,3,4].map(k=>li*5+k),dn=ids.filter(passed).length;
-    h+=`<div class="sec"><h2>${l[1]} ${l[0]}</h2><span class="mut">${dn}/5</span></div><p class="mut batchnote">${l[2]}</p><div class="grid">`;
+    h+=`<div class="sec" id="b${li}"><h2>${l[1]} ${l[0]}</h2><span class="mut">${dn}/5</span></div><p class="mut batchnote">${l[2]}</p><div class="grid">`;
     h+=ids.map(i=>{const u=U[i],b=S.best[i]||0;return `<button class="unit${b>=80?" done":""}" data-a="open" data-i="${i}"><span class="no">${b>=80?"✓ ":""}${i+1}</span><span class="em">${u.e}</span><span class="nm">${u.t}</span><span class="tn th">${u.th}</span><span class="sub">${b?"Best "+b+"%":u.p.length+" phrases"}</span><span class="pb"><i style="width:${b}%"></i></span></button>`}).join("");
     h+=`</div>`;
   });
@@ -1039,20 +1050,21 @@ function exView(){
 }
 const navBar=()=>`<nav class="nav"><div>${[["home","🏠","Learn"],["video","🎬","Reels"],["study","✏️","Study"]].map(t=>`<button class="${(V.v===t[0]||(t[0]==="home"&&(V.v==="unit"||V.v==="review"))||(t[0]==="study"&&V.v==="ex")||(t[0]==="video"&&V.v==="reel"))?"on":""}" data-a="nav" data-v="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join("")}</div></nav>`;
 const missed=()=>(S.miss||[]).map(id=>ALLP.find(p=>p.id===id)).filter(Boolean);
-function topBar(title,sub,tabs){
-  return `<div class="top"><div class="row"><button class="back" data-a="home" aria-label="Back">‹</button><div class="grow"><div class="mut" style="font-weight:800">${sub}</div><h2>${title}</h2></div></div>${tabs||""}</div>`;
+function topBar(title,sub,tabs,back){
+  return `<div class="top"><div class="row"><button class="back" ${back||'data-a="home"'} aria-label="Back">‹</button><div class="grow"><div class="mut" style="font-weight:800">${sub}</div><h2>${title}</h2></div></div>${tabs||""}</div>`;
 }
 const romChip=()=>`<div class="chips"><button class="chip${S.rom?" on":""}" data-a="rom">Aa Show sounds</button></div>`;
+const navRow=u=>{const b=Math.floor(u/5);return `<div class="navrow"><button class="ghost" data-a="batch" data-b="${b}">‹ Batch ${b+1}</button>${u+1<U.length?`<button data-a="open" data-i="${u+1}">Next unit ›</button>`:`<button data-a="alldone">🎉 All done!</button>`}</div>`};
 function unitView(){
   const u=U[V.u],tabs=[["learn","📖 Learn"],["cards","🃏 Cards"],["quiz","🎯 Quiz"]];
-  let h=topBar(`${u.e} ${u.t}`,`Batch ${Math.floor(V.u/5)+1} · Unit ${V.u+1} of ${U.length} · <span class="th">${u.th}</span>`,`<div class="seg">${tabs.map(t=>`<button class="${V.tab===t[0]?"on":""}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${V.tab!=="quiz"?romChip():""}`);
+  let h=topBar(`${u.e} ${u.t}`,`Batch ${Math.floor(V.u/5)+1} · Unit ${V.u+1} of ${U.length} · <span class="th">${u.th}</span>`,`<div class="seg">${tabs.map(t=>`<button class="${V.tab===t[0]?"on":""}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${V.tab!=="quiz"?romChip():""}`,`data-a="batch" data-b="${Math.floor(V.u/5)}"`);
   h+=`<div class="anim">`;
   if(V.tab==="learn"){
     h+=`<div class="card tips"><b>💡 Grammar tips</b><ul>${u.tips.map(t=>`<li>${t}</li>`).join("")}</ul></div>`;
     h+=u.p.map((p,i)=>`<div class="card phrase"><button class="play" data-a="say" data-i="${i}" aria-label="Play">🔊</button><div class="grow"><div class="num">${p.n}</div><div class="tl th">${thai(p)}</div>${S.rom?`<div class="rom">${rom(p)}</div>`:""}<div class="en">${p[2]}</div></div><div class="acts"><button class="mini" data-a="slow" data-i="${i}" aria-label="Play slowly">🐢</button><button class="mini" data-a="rec" data-i="${i}" aria-label="Record yourself">🎤</button></div></div>`).join("");
     h+=`<div class="card culture"><b>🇹🇭 Did you know?</b><p>${u.c}</p></div>`;
     h+=`<p class="mut" style="text-align:center">🔊 listen · 🐢 slowly · 🎤 record yourself and compare</p>`;
-    h+=`<button class="wide" data-a="tab" data-t="quiz">Ready? Take the quiz 🎯</button>`;
+    h+=`<button class="wide" data-a="tab" data-t="quiz">Ready? Take the quiz 🎯</button>`+navRow(V.u);
   }
   if(V.tab==="cards"){
     if(!F||F.u!==V.u)F={u:V.u,d:shuf(u.p.map((_,i)=>i)),i:0,flip:false};
@@ -1077,7 +1089,7 @@ function quizView(){
   const dots=`<div class="dots">${Q.qs.map((_,k)=>`<i class="${Q.res[k]===true?"ok":Q.res[k]===false?"bad":k===Q.i?"cur":""}"></i>`).join("")}</div>`;
   if(Q.i>=Q.qs.length){const pc=Math.round(Q.score/Q.qs.length*100),st=Q.score>=5?3:Q.score>=4?2:Q.score>=2?1:0;
     return dots+`<div class="card result"><div class="stars">${"★".repeat(st)}<span style="opacity:.2">${"★".repeat(3-st)}</span></div><div class="score">${Q.score}/${Q.qs.length}</div><p style="font-weight:900;margin:10px 0 2px">⭐ +${Q.score*10+(Q.bonus||0)} XP</p><p class="mut">${pc===100?'Perfect! <span class="th">เก่งมาก!</span> 🎉':pc>=80?"Very good! Unit passed ✓":"Practise in Learn, then try again."}</p>
-    <div class="row" style="margin-top:14px"><button class="ghost grow" data-a="qstart">Try again</button>${Q.u!=="R"&&Q.u+1<U.length&&pc>=80?`<button class="grow" data-a="open" data-i="${Q.u+1}">Next unit ›</button>`:""}</div></div>`}
+    <div class="row" style="margin-top:14px"><button class="ghost grow" data-a="qstart">↻ Try again</button></div>${Q.u!=="R"?navRow(Q.u):""}</div>`}
   const q=Q.qs[Q.i],rev=q.type==="rev";
   let h=dots+`<div class="mut">Question ${Q.i+1} of ${Q.qs.length}</div>`;
   if(q.type==="listen")h+=`<div style="text-align:center;margin:18px 0 8px"><button class="playbig" style="width:84px;height:84px;font-size:34px;margin:0 auto" data-a="qsay" aria-label="Play audio">🔊</button></div><p class="mut" style="text-align:center">What did you hear?</p>`;
@@ -1101,6 +1113,8 @@ document.addEventListener("click",e=>{
   else if(a==="daily")play(dailyPhrase(),false,null,b);
   else if(a==="review"){V={v:"review",u:"R"};Q=null;startQuiz();render();window.scrollTo(0,0);autoPlay()}
   else if(a==="home"){V={v:"home"};render()}
+  else if(a==="batch"){V={v:"home"};Q=null;F=null;render();const el=$("b"+b.dataset.b);if(el)el.scrollIntoView({block:"start"})}
+  else if(a==="alldone"){V={v:"home"};Q=null;F=null;render();window.scrollTo(0,0);burst(80);toast("🎉 You finished all 30 units! เก่งมาก!")}
   else if(a==="tab"){V.tab=b.dataset.t;render();window.scrollTo(0,0)}
   else if(a==="say")play(u.p[i],false,null,b);
   else if(a==="slow")play(u.p[i],true,null,b);
@@ -1117,7 +1131,7 @@ document.addEventListener("click",e=>{
   else if(a==="qnext"){Q.i++;Q.pick=null;
     if(Q.i>=Q.qs.length){const pc=Math.round(Q.score/Q.qs.length*100);if(Q.u!=="R")S.best[Q.u]=Math.max(S.best[Q.u]||0,pc);if(Q.score===Q.qs.length)S.perfect=true;Q.bonus=pc>=80?(Q.score===Q.qs.length?50:20):5;addXP(Q.bonus);if(pc>=80)burst(70)}
     render();autoPlay()}
-  else if(a==="install"&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;if(V.v==="home")render()})}
+  else if(a==="install"){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;if(V.v==="home")render()})}else{V.ih=!V.ih;render()}}
   else if(a==="iosok"){S.iosHint=1;save();render()}
   else if(a==="gsay")play(ALLP[GREET[gi]-1],false,null,b);
   else if(a==="ropen"){stopClip();V={v:"reel",r:b.dataset.r};RQ=null;render();window.scrollTo(0,0)}
